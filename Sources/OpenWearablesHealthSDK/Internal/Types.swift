@@ -25,11 +25,17 @@ public enum HealthDataType: String, CaseIterable, Sendable {
     case sixMinuteWalkTestDistance
     case activeEnergy
     case basalEnergy
+    case appleStandTime
+    case appleExerciseTime
+    case appleMoveTime
+    case physicalEffort
     
     // Heart & Cardiovascular
     case heartRate
     case restingHeartRate
     case heartRateVariabilitySDNN
+    case heartRateRecoveryOneMinute
+    case walkingHeartRateAverage
     case vo2Max
     case oxygenSaturation
     case respiratoryRate
@@ -42,6 +48,7 @@ public enum HealthDataType: String, CaseIterable, Sendable {
     case leanBodyMass
     case waistCircumference
     case bodyTemperature
+    case appleSleepingWristTemperature
     
     // Blood & Metabolic
     case bloodGlucose
@@ -49,6 +56,24 @@ public enum HealthDataType: String, CaseIterable, Sendable {
     case bloodPressureSystolic
     case bloodPressureDiastolic
     case bloodPressure
+    case bloodAlcoholContent
+    case peripheralPerfusionIndex
+    case forcedVitalCapacity
+    case forcedExpiratoryVolume1
+    case peakExpiratoryFlowRate
+    case basalBodyTemperature
+    case appleSleepingBreathingDisturbances
+
+    // Behavioral & Environmental
+    case numberOfTimesFallen
+    case inhalerUsage
+    case numberOfAlcoholicBeverages
+    case electrodermalActivity
+    case uvExposure
+    case pushCount
+    case atrialFibrillationBurden
+    case underwaterDepth
+    case waterTemperature
     
     // Sleep & Mindfulness
     case sleep
@@ -69,6 +94,36 @@ public enum HealthDataType: String, CaseIterable, Sendable {
     
     // Workout
     case workout
+    case distanceSwimming
+    case distanceDownhillSnowSports
+    case distancePaddleSports
+    case distanceRowing
+    case distanceSkatingSports
+    case distanceWheelchair
+    case distanceCrossCountrySkiing
+    case appleWalkingSteadiness
+    case stairDescentSpeed
+    case stairAscentSpeed
+    case runningPower
+    case runningSpeed
+    case runningVerticalOscillation
+    case runningGroundContactTime
+    case runningStrideLength
+    case swimmingStrokeCount
+    case cyclingCadence
+    case cyclingFunctionalThresholdPower
+    case cyclingPower
+    case cyclingSpeed
+    case crossCountrySkiingSpeed
+    case paddleSportsSpeed
+    case rowingSpeed
+    case nikeFuel
+    case environmentalAudioExposure
+    case headphoneAudioExposure
+    case environmentalSoundReduction
+    case timeInDaylight
+    case workoutEffortScore
+    case estimatedWorkoutEffortScore
     
     // Aliases (alternative names for the same underlying type)
     case restingEnergy
@@ -100,12 +155,30 @@ public enum HealthDataType: String, CaseIterable, Sendable {
             return HKObjectType.quantityType(forIdentifier: .activeEnergyBurned)
         case .basalEnergy, .restingEnergy:
             return HKObjectType.quantityType(forIdentifier: .basalEnergyBurned)
+        case .appleStandTime:
+            return HKObjectType.quantityType(forIdentifier: .appleStandTime)
+        case .appleExerciseTime:
+            return HKObjectType.quantityType(forIdentifier: .appleExerciseTime)
+        case .appleMoveTime:
+            return HKObjectType.quantityType(forIdentifier: .appleMoveTime)
+        case .physicalEffort:
+            if #available(iOS 17.0, *) {
+                return HKObjectType.quantityType(forIdentifier: .physicalEffort)
+            }
+            return nil
         case .heartRate:
             return HKObjectType.quantityType(forIdentifier: .heartRate)
         case .restingHeartRate:
             return HKObjectType.quantityType(forIdentifier: .restingHeartRate)
         case .heartRateVariabilitySDNN:
             return HKObjectType.quantityType(forIdentifier: .heartRateVariabilitySDNN)
+        case .heartRateRecoveryOneMinute:
+            if #available(iOS 16.0, *) {
+                return HKObjectType.quantityType(forIdentifier: .heartRateRecoveryOneMinute)
+            }
+            return nil
+        case .walkingHeartRateAverage:
+            return HKObjectType.quantityType(forIdentifier: .walkingHeartRateAverage)
         case .vo2Max:
             return HKObjectType.quantityType(forIdentifier: .vo2Max)
         case .oxygenSaturation, .bloodOxygen:
@@ -129,6 +202,11 @@ public enum HealthDataType: String, CaseIterable, Sendable {
             return nil
         case .bodyTemperature:
             return HKObjectType.quantityType(forIdentifier: .bodyTemperature)
+        case .appleSleepingWristTemperature:
+            if #available(iOS 16.0, *) {
+                return HKObjectType.quantityType(forIdentifier: .appleSleepingWristTemperature)
+            }
+            return nil
         case .bloodGlucose:
             return HKObjectType.quantityType(forIdentifier: .bloodGlucose)
         case .insulinDelivery:
@@ -142,6 +220,50 @@ public enum HealthDataType: String, CaseIterable, Sendable {
             return HKObjectType.quantityType(forIdentifier: .bloodPressureDiastolic)
         case .bloodPressure:
             return HKObjectType.correlationType(forIdentifier: .bloodPressure)
+        case .bloodAlcoholContent:
+            return HKObjectType.quantityType(forIdentifier: .bloodAlcoholContent)
+        case .peripheralPerfusionIndex:
+            return HKObjectType.quantityType(forIdentifier: .peripheralPerfusionIndex)
+        case .forcedVitalCapacity:
+            return HKObjectType.quantityType(forIdentifier: .forcedVitalCapacity)
+        case .forcedExpiratoryVolume1:
+            return HKObjectType.quantityType(forIdentifier: .forcedExpiratoryVolume1)
+        case .peakExpiratoryFlowRate:
+            return HKObjectType.quantityType(forIdentifier: .peakExpiratoryFlowRate)
+        case .basalBodyTemperature:
+            return HKObjectType.quantityType(forIdentifier: .basalBodyTemperature)
+        case .appleSleepingBreathingDisturbances:
+            if #available(iOS 18.0, *) {
+                return HKObjectType.quantityType(forIdentifier: .appleSleepingBreathingDisturbances)
+            }
+            return nil
+        case .numberOfTimesFallen:
+            return HKObjectType.quantityType(forIdentifier: .numberOfTimesFallen)
+        case .inhalerUsage:
+            return HKObjectType.quantityType(forIdentifier: .inhalerUsage)
+        case .numberOfAlcoholicBeverages:
+            return HKObjectType.quantityType(forIdentifier: .numberOfAlcoholicBeverages)
+        case .electrodermalActivity:
+            return HKObjectType.quantityType(forIdentifier: .electrodermalActivity)
+        case .uvExposure:
+            return HKObjectType.quantityType(forIdentifier: .uvExposure)
+        case .pushCount:
+            return HKObjectType.quantityType(forIdentifier: .pushCount)
+        case .atrialFibrillationBurden:
+            if #available(iOS 16.0, *) {
+                return HKObjectType.quantityType(forIdentifier: .atrialFibrillationBurden)
+            }
+            return nil
+        case .underwaterDepth:
+            if #available(iOS 16.0, *) {
+                return HKObjectType.quantityType(forIdentifier: .underwaterDepth)
+            }
+            return nil
+        case .waterTemperature:
+            if #available(iOS 16.0, *) {
+                return HKObjectType.quantityType(forIdentifier: .waterTemperature)
+            }
+            return nil
         case .sleep:
             return HKObjectType.categoryType(forIdentifier: .sleepAnalysis)
         case .mindfulSession:
@@ -166,6 +288,271 @@ public enum HealthDataType: String, CaseIterable, Sendable {
             return HKObjectType.quantityType(forIdentifier: .dietaryWater)
         case .workout:
             return HKObjectType.workoutType()
+        case .distanceSwimming:
+            return HKObjectType.quantityType(forIdentifier: .distanceSwimming)
+        case .distanceDownhillSnowSports:
+            return HKObjectType.quantityType(forIdentifier: .distanceDownhillSnowSports)
+        case .distancePaddleSports:
+            if #available(iOS 18.0, *) {
+                return HKObjectType.quantityType(forIdentifier: .distancePaddleSports)
+            }
+            return nil
+        case .distanceRowing:
+            if #available(iOS 18.0, *) {
+                return HKObjectType.quantityType(forIdentifier: .distanceRowing)
+            }
+            return nil
+        case .distanceSkatingSports:
+            if #available(iOS 18.0, *) {
+                return HKObjectType.quantityType(forIdentifier: .distanceSkatingSports)
+            }
+            return nil
+        case .distanceWheelchair:
+            return HKObjectType.quantityType(forIdentifier: .distanceWheelchair)
+        case .distanceCrossCountrySkiing:
+            if #available(iOS 18.0, *) {
+                return HKObjectType.quantityType(forIdentifier: .distanceCrossCountrySkiing)
+            }
+            return nil
+        case .appleWalkingSteadiness:
+            return HKObjectType.quantityType(forIdentifier: .appleWalkingSteadiness)
+        case .stairDescentSpeed:
+            return HKObjectType.quantityType(forIdentifier: .stairDescentSpeed)
+        case .stairAscentSpeed:
+            return HKObjectType.quantityType(forIdentifier: .stairAscentSpeed)
+        case .runningPower:
+            if #available(iOS 16.0, *) {
+                return HKObjectType.quantityType(forIdentifier: .runningPower)
+            }
+            return nil
+        case .runningSpeed:
+            if #available(iOS 16.0, *) {
+                return HKObjectType.quantityType(forIdentifier: .runningSpeed)
+            }
+            return nil
+        case .runningVerticalOscillation:
+            if #available(iOS 16.0, *) {
+                return HKObjectType.quantityType(forIdentifier: .runningVerticalOscillation)
+            }
+            return nil
+        case .runningGroundContactTime:
+            if #available(iOS 16.0, *) {
+                return HKObjectType.quantityType(forIdentifier: .runningGroundContactTime)
+            }
+            return nil
+        case .runningStrideLength:
+            if #available(iOS 16.0, *) {
+                return HKObjectType.quantityType(forIdentifier: .runningStrideLength)
+            }
+            return nil
+        case .swimmingStrokeCount:
+            return HKObjectType.quantityType(forIdentifier: .swimmingStrokeCount)
+        case .cyclingCadence:
+            if #available(iOS 17.0, *) {
+                return HKObjectType.quantityType(forIdentifier: .cyclingCadence)
+            }
+            return nil
+        case .cyclingFunctionalThresholdPower:
+            if #available(iOS 17.0, *) {
+                return HKObjectType.quantityType(forIdentifier: .cyclingFunctionalThresholdPower)
+            }
+            return nil
+        case .cyclingPower:
+            if #available(iOS 17.0, *) {
+                return HKObjectType.quantityType(forIdentifier: .cyclingPower)
+            }
+            return nil
+        case .cyclingSpeed:
+            if #available(iOS 17.0, *) {
+                return HKObjectType.quantityType(forIdentifier: .cyclingSpeed)
+            }
+            return nil
+        case .crossCountrySkiingSpeed:
+            if #available(iOS 18.0, *) {
+                return HKObjectType.quantityType(forIdentifier: .crossCountrySkiingSpeed)
+            }
+            return nil
+        case .paddleSportsSpeed:
+            if #available(iOS 18.0, *) {
+                return HKObjectType.quantityType(forIdentifier: .paddleSportsSpeed)
+            }
+            return nil
+        case .rowingSpeed:
+            if #available(iOS 18.0, *) {
+                return HKObjectType.quantityType(forIdentifier: .rowingSpeed)
+            }
+            return nil
+        case .nikeFuel:
+            return HKObjectType.quantityType(forIdentifier: .nikeFuel)
+        case .environmentalAudioExposure:
+            return HKObjectType.quantityType(forIdentifier: .environmentalAudioExposure)
+        case .headphoneAudioExposure:
+            return HKObjectType.quantityType(forIdentifier: .headphoneAudioExposure)
+        case .environmentalSoundReduction:
+            if #available(iOS 16.0, *) {
+                return HKObjectType.quantityType(forIdentifier: .environmentalSoundReduction)
+            }
+            return nil
+        case .timeInDaylight:
+            if #available(iOS 17.0, *) {
+                return HKObjectType.quantityType(forIdentifier: .timeInDaylight)
+            }
+            return nil
+        case .workoutEffortScore:
+            if #available(iOS 18.0, *) {
+                return HKObjectType.quantityType(forIdentifier: .workoutEffortScore)
+            }
+            return nil
+        case .estimatedWorkoutEffortScore:
+            if #available(iOS 18.0, *) {
+                return HKObjectType.quantityType(forIdentifier: .estimatedWorkoutEffortScore)
+            }
+            return nil
+        }
+    }
+
+    public var healthKitIdentifier: String? {
+        return toHKSampleType()?.identifier
+    }
+
+    public var isAvailableOnCurrentDevice: Bool {
+        return toHKSampleType() != nil
+    }
+
+    internal var defaultUnit: (HKUnit, String) {
+        switch self {
+        case .steps,
+             .flightsClimbed,
+             .numberOfTimesFallen,
+             .inhalerUsage,
+             .numberOfAlcoholicBeverages,
+             .pushCount,
+             .swimmingStrokeCount,
+             .appleSleepingBreathingDisturbances,
+             .nikeFuel:
+            return (.count(), "count")
+        case .heartRate,
+             .restingHeartRate,
+             .heartRateRecoveryOneMinute,
+             .walkingHeartRateAverage:
+            return (.count().unitDivided(by: .minute()), "bpm")
+        case .heartRateVariabilitySDNN,
+             .runningGroundContactTime:
+            return (.secondUnit(with: .milli), "ms")
+        case .activeEnergy,
+             .basalEnergy,
+             .restingEnergy,
+             .dietaryEnergyConsumed:
+            return (.kilocalorie(), "Cal")
+        case .physicalEffort:
+            let effortUnit = HKUnit.kilocalorie().unitDivided(by: HKUnit.gramUnit(with: .kilo).unitMultiplied(by: .hour()))
+            return (effortUnit, "kcal/kg/hr")
+        case .distanceWalkingRunning,
+             .distanceCycling,
+             .distanceSwimming,
+             .distanceDownhillSnowSports,
+             .distancePaddleSports,
+             .distanceRowing,
+             .distanceSkatingSports,
+             .distanceWheelchair,
+             .distanceCrossCountrySkiing,
+             .walkingStepLength,
+             .sixMinuteWalkTestDistance,
+             .runningStrideLength,
+             .underwaterDepth,
+             .height,
+             .waistCircumference:
+            return (.meter(), "m")
+        case .walkingSpeed,
+             .stairDescentSpeed,
+             .stairAscentSpeed,
+             .runningSpeed,
+             .cyclingSpeed,
+             .crossCountrySkiingSpeed,
+             .paddleSportsSpeed,
+             .rowingSpeed:
+            return (.meter().unitDivided(by: .second()), "m/s")
+        case .runningVerticalOscillation:
+            return (.meterUnit(with: .centi), "cm")
+        case .walkingAsymmetryPercentage,
+             .walkingDoubleSupportPercentage,
+             .appleWalkingSteadiness,
+             .oxygenSaturation,
+             .bloodOxygen,
+             .bloodAlcoholContent,
+             .peripheralPerfusionIndex,
+             .atrialFibrillationBurden:
+            return (HKUnit.percent(), "%")
+        case .bodyMass,
+             .leanBodyMass:
+            return (.gramUnit(with: .kilo), "kg")
+        case .bmi:
+            let bmiUnit = HKUnit.gramUnit(with: .kilo).unitDivided(by: HKUnit.meter().unitMultiplied(by: HKUnit.meter()))
+            return (bmiUnit, "kg/m²")
+        case .bodyFatPercentage:
+            return (HKUnit.percent(), "%")
+        case .bodyTemperature,
+             .appleSleepingWristTemperature,
+             .basalBodyTemperature,
+             .waterTemperature:
+            return (.degreeCelsius(), "degC")
+        case .respiratoryRate:
+            return (.count().unitDivided(by: .minute()), "breaths/min")
+        case .bloodGlucose:
+            let glucoseUnit = HKUnit.gramUnit(with: .milli).unitDivided(by: HKUnit.literUnit(with: .deci))
+            return (glucoseUnit, "mg/dL")
+        case .insulinDelivery:
+            return (HKUnit.internationalUnit(), "IU")
+        case .bloodPressureSystolic,
+             .bloodPressureDiastolic:
+            return (HKUnit.millimeterOfMercury(), "mmHg")
+        case .vo2Max:
+            let vo2Unit = HKUnit.literUnit(with: .milli).unitDivided(by: HKUnit.gramUnit(with: .kilo)).unitDivided(by: HKUnit.minute())
+            return (vo2Unit, "mL/kg/min")
+        case .dietaryCarbohydrates,
+             .dietaryProtein,
+             .dietaryFatTotal:
+            return (.gram(), "g")
+        case .dietaryWater,
+             .forcedVitalCapacity,
+             .forcedExpiratoryVolume1:
+            return (.liter(), "L")
+        case .peakExpiratoryFlowRate:
+            return (.liter().unitDivided(by: .minute()), "L/min")
+        case .appleStandTime,
+             .appleExerciseTime,
+             .appleMoveTime,
+             .timeInDaylight:
+            return (.minute(), "min")
+        case .cyclingCadence:
+            return (.count().unitDivided(by: .minute()), "count/min")
+        case .runningPower,
+             .cyclingFunctionalThresholdPower,
+             .cyclingPower:
+            return (HKUnit.joule().unitDivided(by: .second()), "W")
+        case .environmentalAudioExposure,
+             .headphoneAudioExposure,
+             .environmentalSoundReduction:
+            return (HKUnit.decibelAWeightedSoundPressureLevel(), "dBASPL")
+        case .electrodermalActivity:
+            return (HKUnit.siemen(), "S")
+        case .workoutEffortScore,
+             .estimatedWorkoutEffortScore:
+            if #available(iOS 18.0, *) {
+                return (HKUnit.appleEffortScore(), "appleEffortScore")
+            }
+            return (.count(), "count")
+        case .uvExposure:
+            return (.count(), "count")
+        case .sleep,
+             .mindfulSession,
+             .menstrualFlow,
+             .cervicalMucusQuality,
+             .ovulationTestResult,
+             .sexualActivity,
+             .bloodPressure,
+             .workout:
+            return (.count(), "count")
         }
     }
 }
@@ -455,100 +842,11 @@ extension OpenWearablesHealthSDK {
     // MARK: - Units / helpers
 
     private func _getFallbackUnit(for qt: HKQuantityType) -> HKUnit {
-        switch qt {
-        case HKObjectType.quantityType(forIdentifier: .stepCount):
-            return .count()
-        case HKObjectType.quantityType(forIdentifier: .heartRate),
-             HKObjectType.quantityType(forIdentifier: .restingHeartRate):
-            return .count().unitDivided(by: .minute())
-        case HKObjectType.quantityType(forIdentifier: .distanceWalkingRunning),
-             HKObjectType.quantityType(forIdentifier: .distanceCycling):
-            return .meter()
-        case HKObjectType.quantityType(forIdentifier: .bodyMass),
-             HKObjectType.quantityType(forIdentifier: .height):
-            return .meter()
-        case HKObjectType.quantityType(forIdentifier: .bodyTemperature):
-            return .degreeCelsius()
-        case HKObjectType.quantityType(forIdentifier: .oxygenSaturation):
-            return HKUnit.percent()
-        case HKObjectType.quantityType(forIdentifier: .bloodGlucose):
-            return HKUnit.gramUnit(with: .milli).unitDivided(by: HKUnit.literUnit(with: .deci))
-        case HKObjectType.quantityType(forIdentifier: .bloodPressureSystolic),
-             HKObjectType.quantityType(forIdentifier: .bloodPressureDiastolic):
-            return HKUnit.millimeterOfMercury()
-        default:
-            return .count()
-        }
+        return HealthDataType.allCases.first { $0.healthKitIdentifier == qt.identifier }?.defaultUnit.0 ?? .count()
     }
 
     private func _defaultUnit(for qt: HKQuantityType) -> (HKUnit, String) {
-        switch qt {
-        case HKObjectType.quantityType(forIdentifier: .stepCount):
-            return (.count(), "count")
-        case HKObjectType.quantityType(forIdentifier: .heartRate):
-            return (.count().unitDivided(by: .minute()), "bpm")
-        case HKObjectType.quantityType(forIdentifier: .restingHeartRate):
-            return (.count().unitDivided(by: .minute()), "bpm")
-        case HKObjectType.quantityType(forIdentifier: .heartRateVariabilitySDNN):
-            return (.secondUnit(with: .milli), "ms")
-        case HKObjectType.quantityType(forIdentifier: .basalEnergyBurned),
-             HKObjectType.quantityType(forIdentifier: .activeEnergyBurned),
-             HKObjectType.quantityType(forIdentifier: .dietaryEnergyConsumed):
-            return (.kilocalorie(), "Cal")
-        case HKObjectType.quantityType(forIdentifier: .distanceWalkingRunning),
-             HKObjectType.quantityType(forIdentifier: .distanceCycling):
-            return (.meter(), "m")
-        case HKObjectType.quantityType(forIdentifier: .walkingSpeed):
-            return (.meter().unitDivided(by: .second()), "m/s")
-        case HKObjectType.quantityType(forIdentifier: .walkingStepLength):
-            return (.meter(), "m")
-        case HKObjectType.quantityType(forIdentifier: .walkingAsymmetryPercentage):
-            return (HKUnit.percent(), "%")
-        case HKObjectType.quantityType(forIdentifier: .walkingDoubleSupportPercentage):
-            return (HKUnit.percent(), "%")
-        case HKObjectType.quantityType(forIdentifier: .sixMinuteWalkTestDistance):
-            return (.meter(), "m")
-        case HKObjectType.quantityType(forIdentifier: .bodyMass):
-            return (.gramUnit(with: .kilo), "kg")
-        case HKObjectType.quantityType(forIdentifier: .height):
-            return (.meter(), "m")
-        case HKObjectType.quantityType(forIdentifier: .bodyMassIndex):
-            let bmiUnit = HKUnit.gramUnit(with: .kilo).unitDivided(by: HKUnit.meter().unitMultiplied(by: HKUnit.meter()))
-            return (bmiUnit, "kg/m²")
-        case HKObjectType.quantityType(forIdentifier: .bodyFatPercentage):
-            return (HKUnit.percent(), "%")
-        case HKObjectType.quantityType(forIdentifier: .leanBodyMass):
-            return (.gramUnit(with: .kilo), "kg")
-        case HKObjectType.quantityType(forIdentifier: .waistCircumference):
-            return (.meter(), "m")
-        case HKObjectType.quantityType(forIdentifier: .bodyTemperature):
-            return (.degreeCelsius(), "degC")
-        case HKObjectType.quantityType(forIdentifier: .oxygenSaturation):
-            return (HKUnit.percent(), "%")
-        case HKObjectType.quantityType(forIdentifier: .respiratoryRate):
-            return (.count().unitDivided(by: .minute()), "breaths/min")
-        case HKObjectType.quantityType(forIdentifier: .bloodGlucose):
-            let glucoseUnit = HKUnit.gramUnit(with: .milli).unitDivided(by: HKUnit.literUnit(with: .deci))
-            return (glucoseUnit, "mg/dL")
-        case HKObjectType.quantityType(forIdentifier: .insulinDelivery):
-            return (HKUnit.internationalUnit(), "IU")
-        case HKObjectType.quantityType(forIdentifier: .bloodPressureSystolic),
-             HKObjectType.quantityType(forIdentifier: .bloodPressureDiastolic):
-            return (HKUnit.millimeterOfMercury(), "mmHg")
-        case HKObjectType.quantityType(forIdentifier: .vo2Max):
-            let vo2Unit = HKUnit.literUnit(with: .milli).unitDivided(by: HKUnit.gramUnit(with: .kilo)).unitDivided(by: HKUnit.minute())
-            return (vo2Unit, "mL/kg/min")
-        case HKObjectType.quantityType(forIdentifier: .flightsClimbed):
-            return (.count(), "count")
-        case HKObjectType.quantityType(forIdentifier: .dietaryCarbohydrates),
-             HKObjectType.quantityType(forIdentifier: .dietaryProtein),
-             HKObjectType.quantityType(forIdentifier: .dietaryFatTotal):
-            return (.gram(), "g")
-        case HKObjectType.quantityType(forIdentifier: .dietaryWater):
-            return (.liter(), "L")
-        default:
-            return (.count(), "count")
-        }
+        return HealthDataType.allCases.first { $0.healthKitIdentifier == qt.identifier }?.defaultUnit ?? (.count(), "count")
     }
 
     internal func _workoutTypeString(_ t: HKWorkoutActivityType) -> String {

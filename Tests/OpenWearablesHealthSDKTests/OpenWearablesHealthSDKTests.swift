@@ -31,4 +31,73 @@ final class OpenWearablesHealthSDKTests: XCTestCase {
         XCTAssertNotNil(status["completedTypes"])
         XCTAssertNotNil(status["isFullExport"])
     }
+
+    func testExpandedAppleHealthTypesMapToSamples() {
+        let expandedTypes: [HealthDataType] = [
+            .appleStandTime,
+            .appleExerciseTime,
+            .appleMoveTime,
+            .heartRateRecoveryOneMinute,
+            .walkingHeartRateAverage,
+            .distanceSwimming,
+            .distanceDownhillSnowSports,
+            .distanceWheelchair,
+            .appleWalkingSteadiness,
+            .stairDescentSpeed,
+            .stairAscentSpeed,
+            .runningPower,
+            .runningSpeed,
+            .runningVerticalOscillation,
+            .runningGroundContactTime,
+            .runningStrideLength,
+            .swimmingStrokeCount,
+            .environmentalAudioExposure,
+            .headphoneAudioExposure,
+            .environmentalSoundReduction,
+            .appleSleepingWristTemperature,
+            .bloodAlcoholContent,
+            .peripheralPerfusionIndex,
+            .forcedVitalCapacity,
+            .forcedExpiratoryVolume1,
+            .peakExpiratoryFlowRate,
+            .basalBodyTemperature,
+            .numberOfTimesFallen,
+            .inhalerUsage,
+            .numberOfAlcoholicBeverages,
+            .electrodermalActivity,
+            .uvExposure,
+            .pushCount,
+            .atrialFibrillationBurden,
+            .underwaterDepth,
+            .waterTemperature,
+        ]
+
+        let sampleTypes = expandedTypes.compactMap { $0.toHKSampleType() }
+        XCTAssertEqual(sampleTypes.count, expandedTypes.count)
+    }
+
+    func testNewestAppleHealthTypesAreRuntimeGated() {
+        let newestTypes: [HealthDataType] = [
+            .distancePaddleSports,
+            .distanceRowing,
+            .distanceSkatingSports,
+            .distanceCrossCountrySkiing,
+            .cyclingCadence,
+            .cyclingFunctionalThresholdPower,
+            .cyclingPower,
+            .cyclingSpeed,
+            .crossCountrySkiingSpeed,
+            .paddleSportsSpeed,
+            .rowingSpeed,
+            .timeInDaylight,
+            .physicalEffort,
+            .workoutEffortScore,
+            .estimatedWorkoutEffortScore,
+            .appleSleepingBreathingDisturbances,
+            .nikeFuel,
+        ]
+
+        let sampleTypes = newestTypes.compactMap { $0.toHKSampleType() }
+        XCTAssertEqual(sampleTypes.count, newestTypes.count)
+    }
 }
