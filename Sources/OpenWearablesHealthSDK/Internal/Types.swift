@@ -570,7 +570,7 @@ extension OpenWearablesHealthSDK {
             if let w = s as? HKWorkout {
                 workouts.append(_mapWorkout(w))
             } else if let q = s as? HKQuantitySample {
-                records.append(_mapQuantity(q))
+                if let r = _mapQuantity(q) { records.append(r) }
             } else if let c = s as? HKCategorySample {
                 if c.categoryType.identifier == HKCategoryTypeIdentifier.sleepAnalysis.rawValue {
                     sleep.append(_mapSleep(c))
@@ -625,7 +625,7 @@ extension OpenWearablesHealthSDK {
                     if let w = s as? HKWorkout {
                         workouts.append(_mapWorkoutEfficient(w, dateFormatter: dateFormatter))
                     } else if let q = s as? HKQuantitySample {
-                        records.append(_mapQuantityEfficient(q, dateFormatter: dateFormatter))
+                        if let r = _mapQuantityEfficient(q, dateFormatter: dateFormatter) { records.append(r) }
                     } else if let c = s as? HKCategorySample {
                         if c.categoryType.identifier == HKCategoryTypeIdentifier.sleepAnalysis.rawValue {
                             sleep.append(_mapSleepEfficient(c, dateFormatter: dateFormatter))
@@ -675,7 +675,7 @@ extension OpenWearablesHealthSDK {
             if let w = s as? HKWorkout {
                 workouts.append(_mapWorkout(w))
             } else if let q = s as? HKQuantitySample {
-                records.append(_mapQuantity(q))
+                if let r = _mapQuantity(q) { records.append(r) }
             } else if let c = s as? HKCategorySample {
                 if c.categoryType.identifier == HKCategoryTypeIdentifier.sleepAnalysis.rawValue {
                     sleep.append(_mapSleep(c))
@@ -725,26 +725,26 @@ extension OpenWearablesHealthSDK {
 
     // MARK: - Record mappers
 
-    private func _mapQuantity(_ q: HKQuantitySample) -> [String: Any] {
-        let df = ISO8601DateFormatter()
+    /// Read a quantity in its mapped unit, or `nil` when the stored quantity is
+    /// dimensionally incompatible with that unit. `HKQuantity.doubleValue(for:)`
+    /// raises an *uncaught* `NSException` (→ `abort()`, whole-app crash) on a
+    /// dimensional mismatch, so callers MUST skip such a sample rather than
+    /// convert it. The previous code "fell back" to `_getFallbackUnit`, which
+    /// returns the SAME `defaultUnit` the compatibility check just rejected — so
+    /// the fallback crashed too — and the correlation mappers had no guard at all.
+    private func _compatibleValue(_ q: HKQuantitySample) -> (value: Double, unit: String)? {
         let (unit, unitOut) = _defaultUnit(for: q.quantityType)
-        
-        var value: Double
-        let finalUnit: String
-        
-        if q.quantity.is(compatibleWith: unit) {
-            value = q.quantity.doubleValue(for: unit)
-            finalUnit = unitOut
-        } else {
-            let fallbackUnit = _getFallbackUnit(for: q.quantityType)
-            value = q.quantity.doubleValue(for: fallbackUnit)
-            finalUnit = fallbackUnit.unitString
-        }
-
+        guard q.quantity.is(compatibleWith: unit) else { return nil }
+        var value = q.quantity.doubleValue(for: unit)
         if q.quantityType.identifier == HKQuantityTypeIdentifier.oxygenSaturation.rawValue {
             value *= 100
         }
+        return (value, unitOut)
+    }
 
+    private func _mapQuantity(_ q: HKQuantitySample) -> [String: Any]? {
+        guard let mapped = _compatibleValue(q) else { return nil }
+        let df = ISO8601DateFormatter()
         return [
             "id": q.uuid.uuidString,
             "type": q.quantityType.identifier,
@@ -752,8 +752,8 @@ extension OpenWearablesHealthSDK {
             "endDate": df.string(from: q.endDate),
             "zoneOffset": _zoneOffsetString(metadata: q.metadata, date: q.startDate),
             "source": _mapSource(q.sourceRevision, device: q.device),
-            "value": value,
-            "unit": finalUnit,
+            "value": mapped.value,
+            "unit": mapped.unit,
             "parentId": NSNull(),
             "metadata": _metadataDict(q.metadata)
         ]
@@ -796,9 +796,7 @@ extension OpenWearablesHealthSDK {
         let source = _mapSource(corr.sourceRevision, device: corr.device)
 
         for sample in corr.objects {
-            if let q = sample as? HKQuantitySample {
-                let (unit, unitOut) = _defaultUnit(for: q.quantityType)
-                let value = q.quantity.doubleValue(for: unit)
+            if let q = sample as? HKQuantitySample, let mapped = _compatibleValue(q) {
                 records.append([
                     "id": q.uuid.uuidString,
                     "type": q.quantityType.identifier,
@@ -806,8 +804,8 @@ extension OpenWearablesHealthSDK {
                     "endDate": df.string(from: q.endDate),
                     "zoneOffset": _zoneOffsetString(metadata: q.metadata, fallback: corr.metadata, date: q.startDate),
                     "source": source,
-                    "value": value,
-                    "unit": unitOut,
+                    "value": mapped.value,
+                    "unit": mapped.unit,
                     "parentId": NSNull(),
                     "metadata": _metadataDict(q.metadata)
                 ])
@@ -942,25 +940,8 @@ extension OpenWearablesHealthSDK {
     
     // MARK: - Memory-efficient mappers
     
-    private func _mapQuantityEfficient(_ q: HKQuantitySample, dateFormatter: ISO8601DateFormatter) -> [String: Any] {
-        let (unit, unitOut) = _defaultUnit(for: q.quantityType)
-        
-        var value: Double
-        let finalUnit: String
-        
-        if q.quantity.is(compatibleWith: unit) {
-            value = q.quantity.doubleValue(for: unit)
-            finalUnit = unitOut
-        } else {
-            let fallbackUnit = _getFallbackUnit(for: q.quantityType)
-            value = q.quantity.doubleValue(for: fallbackUnit)
-            finalUnit = fallbackUnit.unitString
-        }
-
-        if q.quantityType.identifier == HKQuantityTypeIdentifier.oxygenSaturation.rawValue {
-            value *= 100
-        }
-
+    private func _mapQuantityEfficient(_ q: HKQuantitySample, dateFormatter: ISO8601DateFormatter) -> [String: Any]? {
+        guard let mapped = _compatibleValue(q) else { return nil }
         return [
             "id": q.uuid.uuidString,
             "type": q.quantityType.identifier,
@@ -968,8 +949,8 @@ extension OpenWearablesHealthSDK {
             "endDate": dateFormatter.string(from: q.endDate),
             "zoneOffset": _zoneOffsetString(metadata: q.metadata, date: q.startDate),
             "source": _mapSource(q.sourceRevision, device: q.device),
-            "value": value,
-            "unit": finalUnit,
+            "value": mapped.value,
+            "unit": mapped.unit,
             "parentId": NSNull(),
             "metadata": _metadataDict(q.metadata)
         ]
@@ -1009,9 +990,7 @@ extension OpenWearablesHealthSDK {
         let source = _mapSource(corr.sourceRevision, device: corr.device)
 
         for sample in corr.objects {
-            if let q = sample as? HKQuantitySample {
-                let (unit, unitOut) = _defaultUnit(for: q.quantityType)
-                let value = q.quantity.doubleValue(for: unit)
+            if let q = sample as? HKQuantitySample, let mapped = _compatibleValue(q) {
                 records.append([
                     "id": q.uuid.uuidString,
                     "type": q.quantityType.identifier,
@@ -1019,8 +998,8 @@ extension OpenWearablesHealthSDK {
                     "endDate": dateFormatter.string(from: q.endDate),
                     "zoneOffset": _zoneOffsetString(metadata: q.metadata, fallback: corr.metadata, date: q.startDate),
                     "source": source,
-                    "value": value,
-                    "unit": unitOut,
+                    "value": mapped.value,
+                    "unit": mapped.unit,
                     "parentId": NSNull(),
                     "metadata": _metadataDict(q.metadata)
                 ])
